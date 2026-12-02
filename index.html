@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Float Words · 浮词小世界</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main id="stage" class="stage" aria-label="浮词画廊">
+      <canvas id="gallery-canvas" class="gallery-canvas"></canvas>
+    </main>
+
+    <!-- 四角极简导览（静置 3 秒后自动淡隐，悬停显形） -->
+    <header class="corner corner-tl" aria-label="篇章入口">
+      <button id="btn-deck-switch" class="corner-link corner-deck-btn" type="button" hidden aria-expanded="false">
+        <span id="deck-title-label">书架</span>
+        <span class="corner-caret" aria-hidden="true">▾</span>
+      </button>
+      <span id="deck-sep" class="corner-sep" aria-hidden="true" hidden>/</span>
+      <button id="btn-passage" class="corner-link corner-title" type="button">
+        <span id="passage-title-label">Walden · Living Deliberately</span>
+        <span class="corner-sep" aria-hidden="true">·</span>
+        <span id="word-count-label" class="corner-count">12</span>
+      </button>
+    </header>
+
+    <!-- 多篇书架浮层（仅多篇时可用） -->
+    <div id="deck-menu" class="popover-panel deck-menu" role="menu" hidden></div>
+
+    <nav class="corner corner-tr" aria-label="画布视图">
+      <button id="btn-page" class="corner-link corner-page-btn" type="button" hidden title="切换下一幕词云">
+        1/1 幕 ↻
+      </button>
+      <span id="page-sep" class="corner-sep" aria-hidden="true" hidden>/</span>
+      <button id="btn-filter" class="corner-link corner-filter-btn" type="button" aria-expanded="false" title="按难度、词性、生僻度与标签筛选">
+        词云筛
+      </button>
+      <span class="corner-sep" aria-hidden="true">/</span>
+      <button id="btn-fit" class="corner-link" type="button" title="F 键切换全景 / 主视">全景</button>
+      <span class="corner-sep" aria-hidden="true">/</span>
+      <button id="btn-gloss" class="corner-link" type="button" title="切换近距悬停释义：近 / 显 / 隐">
+        释义·近
+      </button>
+      <span class="corner-sep" aria-hidden="true">/</span>
+      <button id="btn-shuffle" class="corner-link" type="button" title="重新自由落位">重排</button>
+    </nav>
+
+    <!-- 多维词云筛选抽屉（难度 / 词性 / 常用生僻 / 自定义标签） -->
+    <section id="filter-panel" class="popover-panel filter-panel" aria-label="多维词云筛选" hidden></section>
+
+    <aside class="corner corner-bl" aria-label="词汇分类与导览小图">
+      <div id="minimap" class="minimap" aria-hidden="true">
+        <div id="minimap-frame" class="minimap-frame"></div>
+      </div>
+      <div id="cat-bar" class="cat-bar" role="group" aria-label="按词类聚焦"></div>
+    </aside>
+
+    <div class="corner corner-br" aria-label="缩放控制">
+      <button id="btn-zoom-out" class="corner-icon" type="button" aria-label="缩小">−</button>
+      <button id="btn-zoom-reset" class="corner-link zoom-readout" type="button" title="回到 100%">
+        100%
+      </button>
+      <button id="btn-zoom-in" class="corner-icon" type="button" aria-label="放大">+</button>
+    </div>
+
+    <!-- 词条精读大开本详情页 -->
+    <div id="word-backdrop" class="sheet-backdrop" hidden>
+      <article
+        id="word-sheet"
+        class="word-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ws-term"
+      ></article>
+    </div>
+
+    <!-- 原文双语对照精读页 -->
+    <div id="passage-backdrop" class="sheet-backdrop" hidden>
+      <article
+        id="passage-sheet"
+        class="passage-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ps-heading"
+      ></article>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

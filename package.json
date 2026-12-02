@@ -1,0 +1,20 @@
+{
+  "name": "float-words",
+  "version": "0.1.0",
+  "description": "Offline WebGL2 interactive English vocabulary gallery & multi-article source-grouped word cloud",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5190",
+    "build": "tsc --noEmit && vite build --base ./ && node scripts/build-standalone.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 5191",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^4.1.12"
+  }
+}
