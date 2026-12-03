@@ -101,8 +101,16 @@ declare global {
 export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
   const payload = loadRuntimeDecks(fallbackDecks);
   const allDecks = payload.decks;
+  const emptyStateEl = document.getElementById('empty-state') as HTMLElement | null;
+  const emptyStateMsg = document.getElementById('empty-state-msg') as HTMLElement | null;
+  const btnEmptyReset = document.getElementById('btn-empty-reset') as HTMLButtonElement | null;
   if (allDecks.length === 0) {
-    console.error('[float-words] No decks available.');
+    document.querySelectorAll<HTMLElement>('.corner').forEach((control) => { control.hidden = true; });
+    if (emptyStateEl && emptyStateMsg) {
+      emptyStateMsg.textContent = '未加载到有效词包，请检查内嵌 JSON 数据。';
+      if (btnEmptyReset) btnEmptyReset.hidden = true;
+      emptyStateEl.hidden = false;
+    }
     return;
   }
 
@@ -277,10 +285,22 @@ export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
     }
 
     if (passageTitleLabel) {
-      passageTitleLabel.textContent = isCombined ? '全馆去重词云' : currentTitle;
+      if (isCombined && facets.sourceGroup !== 'all') {
+        passageTitleLabel.textContent = `仅看「${labelForSourceGroup(facets.sourceGroup)}」词云`;
+      } else {
+        passageTitleLabel.textContent = isCombined ? '全馆去重词云' : currentTitle;
+      }
     }
-    btnPassage.disabled = isCombined;
-    btnPassage.style.cursor = isCombined ? 'default' : 'pointer';
+    btnPassage.disabled = isCombined || currentParagraphs.length === 0;
+
+    if (emptyStateEl && emptyStateMsg) {
+      const isEmpty = windowSlice.totalMatched === 0;
+      emptyStateEl.hidden = !isEmpty;
+      if (isEmpty) {
+        emptyStateMsg.textContent = '当前筛选条件下无匹配词';
+        if (btnEmptyReset) btnEmptyReset.hidden = !hasActiveFacets(facets);
+      }
+    }
 
     const countText =
       windowSlice.pageCount > 1
@@ -370,6 +390,10 @@ export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
     rebuildCanvas(true);
   }
 
+  function resetFacets(): void {
+    setFacets(EMPTY_FACET_FILTER);
+  }
+
   function setCategory(cat: WordKind | 'all'): void {
     setFacets({ kind: cat });
   }
@@ -430,9 +454,6 @@ export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
         if (!grp) return;
         setDeck(COMBINED_DECK_ID);
         setFacets({ sourceGroup: grp, sourceSub: 'all' });
-        if (passageTitleLabel) {
-          passageTitleLabel.textContent = `${labelForSourceGroup(grp)} · 词云`;
-        }
       });
     });
   }
@@ -478,11 +499,7 @@ export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
       `  <span>当前画幕 ${activeWords.length} 词${windowSlice.pageCount > 1 ? `（第 ${windowSlice.pageIndex + 1}/${windowSlice.pageCount} 幕）` : ''}</span>` +
       `</div>`;
 
-    filterPanelEl.querySelector('#fp-reset')?.addEventListener('click', () => {
-      facets = { ...EMPTY_FACET_FILTER };
-      pageIndex = 0;
-      rebuildCanvas(true);
-    });
+    filterPanelEl.querySelector('#fp-reset')?.addEventListener('click', resetFacets);
 
     filterPanelEl.querySelectorAll<HTMLButtonElement>('.fp-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -643,8 +660,11 @@ export function mountFloatWordsApp(fallbackDecks: PassageDeck[]): void {
       openWordSheet(next.id, true);
     },
     onCloseSheets: closeSheets,
+    onClosePopovers: closePopovers,
     onActivity: bumpActivity,
   });
+
+  btnEmptyReset?.addEventListener('click', resetFacets);
 
   if (btnDeckSwitch && deckMenuEl) {
     btnDeckSwitch.addEventListener('click', (ev) => {

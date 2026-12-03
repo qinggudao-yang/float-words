@@ -4,6 +4,9 @@
   "description": "Offline WebGL2 interactive English vocabulary gallery & multi-article source-grouped word cloud",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5190",
     "build": "tsc --noEmit && vite build --base ./ && node scripts/build-standalone.mjs",

@@ -9,6 +9,10 @@
   <body>
     <main id="stage" class="stage" aria-label="浮词画廊">
       <canvas id="gallery-canvas" class="gallery-canvas"></canvas>
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-state-msg" class="empty-state-msg" role="status">当前筛选条件下无匹配词</p>
+        <button id="btn-empty-reset" class="empty-state-btn" type="button">重置筛选</button>
+      </div>
     </main>
 
     <!-- 四角极简导览（静置 3 秒后自动淡隐，悬停显形） -->
@@ -19,9 +23,9 @@
       </button>
       <span id="deck-sep" class="corner-sep" aria-hidden="true" hidden>/</span>
       <button id="btn-passage" class="corner-link corner-title" type="button">
-        <span id="passage-title-label">Walden · Living Deliberately</span>
+        <span id="passage-title-label"></span>
         <span class="corner-sep" aria-hidden="true">·</span>
-        <span id="word-count-label" class="corner-count">12</span>
+        <span id="word-count-label" class="corner-count"></span>
       </button>
     </header>
 

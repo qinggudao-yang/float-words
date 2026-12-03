@@ -32,6 +32,8 @@ npm run build
 
 Words shared by several articles appear once in the gallery. Each occurrence keeps its source, original sentence, and part of speech. The gallery shows up to 80 words per screen. The test suite exercises pagination and filtering with a synthetic library of 100 articles.
 
+Use `F` to switch between the overview and opening view, `+` or `-` to zoom, and `0` to reset the view. In a word sheet, `←` and `→` move between words. `Esc` closes the open menu or sheet.
+
 ## Build a gallery from a word deck
 
 After building the HTML template, use Python 3.10 or later to insert one or more decks. The resulting HTML opens offline.

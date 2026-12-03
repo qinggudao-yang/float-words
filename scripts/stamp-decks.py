@@ -12,6 +12,7 @@ import argparse
 import html
 import json
 import re
+import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
@@ -62,6 +63,8 @@ def _safe_inline_json(obj: Any) -> str:
 
 
 def normalize_deck(raw: Dict[str, Any]) -> Dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ValueError("Deck JSON must be an object.")
     if not raw.get("id") or not raw.get("title") or not raw.get("words"):
         raise ValueError("Deck JSON requires non-empty 'id', 'title', and 'words'.")
 
@@ -191,30 +194,36 @@ def main() -> int:
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
-    _validate_shell(args.shell)
-    if args.out.exists() and not args.overwrite:
-        raise FileExistsError(f"Refusing to overwrite {args.out} without --overwrite")
+    try:
+        if args.out.exists() and not args.overwrite:
+            raise FileExistsError(f"Refusing to overwrite {args.out} without --overwrite")
 
-    paths: List[Path] = list(args.deck)
-    if args.decks_dir is not None:
-        if not args.decks_dir.is_dir():
-            raise FileNotFoundError(f"--decks-dir not found: {args.decks_dir}")
-        paths.extend(sorted(args.decks_dir.glob("*.json")))
-    if not paths:
-        raise ValueError("Provide at least one --deck or --decks-dir containing JSON files.")
+        paths: List[Path] = list(args.deck)
+        if args.decks_dir is not None:
+            if not args.decks_dir.is_dir():
+                raise FileNotFoundError(f"--decks-dir not found: {args.decks_dir}")
+            paths.extend(sorted(args.decks_dir.glob("*.json")))
+        if not paths:
+            raise ValueError("Provide at least one --deck or --decks-dir containing JSON files.")
+        output_path = args.out.resolve()
+        if any(output_path == input_path.resolve() for input_path in [args.shell, *paths]):
+            raise ValueError("Choose an output file other than the shell or input decks.")
 
-    seen_deck_ids = set()
-    decks = []
-    for p in paths:
-        d = normalize_deck(json.loads(p.read_text(encoding="utf-8-sig")))
-        if d["id"] in seen_deck_ids:
-            raise ValueError(f"Duplicate deck id {d['id']!r} ({p})")
-        seen_deck_ids.add(d["id"])
-        decks.append(d)
+        seen_deck_ids = set()
+        decks = []
+        for p in paths:
+            d = normalize_deck(json.loads(p.read_text(encoding="utf-8-sig")))
+            if d["id"] in seen_deck_ids:
+                raise ValueError(f"Duplicate deck id {d['id']!r} ({p})")
+            seen_deck_ids.add(d["id"])
+            decks.append(d)
 
-    ms = stamp(decks, args.out, args.shell)
-    print(f"Stamped {len(decks)} deck(s) -> {args.out} ({args.out.stat().st_size / 1024:.1f} KB, {ms:.1f} ms)")
-    return 0
+        ms = stamp(decks, args.out, args.shell)
+        print(f"Stamped {len(decks)} deck(s) -> {args.out} ({args.out.stat().st_size / 1024:.1f} KB, {ms:.1f} ms)")
+        return 0
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

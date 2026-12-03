@@ -13,13 +13,13 @@ export interface StageInputOptions {
   onFrameWorld: () => void;
   onStepWord: (delta: -1 | 1) => void;
   onCloseSheets: () => void;
+  onClosePopovers?: () => void;
   onActivity: () => void;
 }
 
 export function bindStageInteractions(opts: StageInputOptions): void {
   const { stageEl, camera, renderer } = opts;
 
-  let isPointerDown = false;
   let dragMoved = false;
   let downPointerId = -1;
   let downWordId: string | null = null;
@@ -30,8 +30,8 @@ export function bindStageInteractions(opts: StageInputOptions): void {
   let lastPointerTime = 0;
 
   stageEl.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0 || opts.hasModal()) return;
-    isPointerDown = true;
+    if (ev.button !== 0 || opts.hasModal() || downPointerId !== -1) return;
+    if (ev.target instanceof Element && ev.target.closest('button')) return;
     dragMoved = false;
     downPointerId = ev.pointerId;
     downX = ev.clientX;
@@ -44,6 +44,7 @@ export function bindStageInteractions(opts: StageInputOptions): void {
   });
 
   window.addEventListener('pointermove', (ev) => {
+    if (downPointerId !== -1 && ev.pointerId !== downPointerId) return;
     opts.onActivity();
 
     if (!opts.hasModal() && !dragMoved) {
@@ -54,7 +55,7 @@ export function bindStageInteractions(opts: StageInputOptions): void {
       opts.onPointerHover(ev.clientX, ev.clientY, null);
     }
 
-    if (!isPointerDown) return;
+    if (downPointerId === -1) return;
 
     const dx = ev.clientX - lastPointerX;
     const dy = ev.clientY - lastPointerY;
@@ -80,25 +81,24 @@ export function bindStageInteractions(opts: StageInputOptions): void {
     }
   });
 
-  window.addEventListener('pointerup', (ev) => {
-    if (!isPointerDown) return;
-    isPointerDown = false;
+  function finishPointer(ev: PointerEvent, canceled: boolean): void {
+    if (ev.pointerId !== downPointerId) return;
+    downPointerId = -1;
     stageEl.classList.remove('is-dragging');
 
     if (dragMoved) {
-      try {
-        stageEl.releasePointerCapture(ev.pointerId);
-      } catch {
-        // 忽略释放失败
-      }
+      if (stageEl.hasPointerCapture(ev.pointerId)) stageEl.releasePointerCapture(ev.pointerId);
       camera.endDrag();
-    } else if (downWordId && !opts.hasModal()) {
+    } else if (!canceled && downWordId && !opts.hasModal()) {
       opts.onWordClick(downWordId);
     }
 
     downWordId = null;
     dragMoved = false;
-  });
+  }
+
+  window.addEventListener('pointerup', (ev) => finishPointer(ev, false));
+  window.addEventListener('pointercancel', (ev) => finishPointer(ev, true));
 
   stageEl.addEventListener(
     'wheel',
@@ -132,6 +132,7 @@ export function bindStageInteractions(opts: StageInputOptions): void {
     opts.onActivity();
     if (ev.key === 'Escape') {
       if (opts.hasModal()) opts.onCloseSheets();
+      else opts.onClosePopovers?.();
       return;
     }
 

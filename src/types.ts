@@ -6,7 +6,7 @@ export type PosGroup = 'n.' | 'v.' | 'adj.' | 'adv.' | 'phrase' | 'other';
 
 export type WordRarity = 'common' | 'academic' | 'rare';
 
-export type SourceGroup = 'cet6-real' | 'cet6-practice' | 'social' | 'web' | 'book' | string;
+export type SourceGroup = 'cet6-real' | 'cet6-practice' | 'social' | 'web' | 'book' | (string & {});
 
 export type GlossMode = 'near' | 'show' | 'hide';
 

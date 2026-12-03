@@ -1176,6 +1176,61 @@ body.is-idle:not(.has-modal) .corner {
   font-weight: 600;
 }
 
+.corner-title:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+  pointer-events: none;
+}
+
+.corner[hidden] {
+  display: none;
+}
+
+.empty-state {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 20px 28px;
+  border-radius: 10px;
+  background: rgba(252, 251, 247, 0.94);
+  border: 1px solid rgba(28, 36, 48, 0.12);
+  box-shadow: 0 8px 24px rgba(24, 30, 42, 0.08);
+  text-align: center;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-state-msg {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted, #5a6472);
+}
+
+.empty-state-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 36, 48, 0.18);
+  background: transparent;
+  color: var(--ink-mid);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.empty-state-btn:hover {
+  background: rgba(28, 36, 48, 0.06);
+}
+
 @media (max-width: 640px) {
   .corner-tl {
     top: 8px;
@@ -1187,12 +1242,20 @@ body.is-idle:not(.has-modal) .corner {
     top: 52px;
     right: 12px;
     gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 24px);
   }
 
   .corner-tl .corner-link,
   .corner-tr .corner-link {
     min-height: 44px;
     white-space: nowrap;
+  }
+
+  .corner-icon {
+    min-width: 34px;
+    min-height: 34px;
   }
 
   .corner-title {
